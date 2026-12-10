@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Econ 201 Final Study Tool</title>
+<meta name="claude:search" content="An interactive study guide for an introductory economics final exam. Topics hold key definitions and the annotated lecture slides; an MCQ tab has practice multiple-choice questions and an FRQ tab shows every free-response problem cropped from the handouts. Each question links back to the slide that teaches it, with star ratings to track mastery.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*FONTS*/
+/* Same system as the Math 112 tool: one reading column, Computer Modern, off-white paper, purple accent. Three views: Topics, MCQ, FRQ. */
+:root{
+  --bg:#f8f6f1; --card:#fffefb; --ink:#1d1b20; --muted:#625d68; --line:#e2ded6; --paper:#ffffff; --paper-ink:#111;
+  --accent:#5a3d8a; --accent-soft:#eee8f6; --good:#2e7d4a; --good-soft:#e3f1e8; --bad:#b4413a; --bad-soft:#f6e4e2;
+  --m0:#b9b4bf; --m1:#c0392b; --m3:#c98a0b; --m5:#2e7d4a;
+  --f:"CMU Serif","Latin Modern Roman","Computer Modern",Georgia,serif;
+}
+/*DARK*/
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--f);font-variant-numeric:lining-nums}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header .wrap{padding-block:30px 4px;display:grid;gap:6px}
+.toprow{display:flex;justify-content:space-between;align-items:start;gap:12px}
+h1{font-weight:700;font-size:clamp(26px,4.5vw,34px);line-height:1.15;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+.credit{margin:0;color:var(--muted);font-size:15px;font-style:italic}
+.exam{margin:2px 0 0;font-size:15px}.exam b{color:var(--accent)}
+.theme{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14.5px;white-space:nowrap}
+nav.views{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);margin-top:14px}
+nav.views .wrap{display:flex;gap:4px}
+.view{border:0;background:none;padding:11px 14px 9px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);font-size:17px}
+.view[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+.view small{font-weight:400;color:var(--muted);font-size:14px}
+.controls{display:grid;gap:10px;padding-block:14px 6px}
+.search{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 13px;cursor:pointer;font-size:15px}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+select.pick{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:15px;max-width:100%}
+.count{margin-left:auto;color:var(--muted);font-size:15px}
+.hint{margin:0;color:var(--muted);font-size:15px;font-style:italic}
+main .wrap{padding-block:6px 80px;display:grid;gap:10px}
+main #controls{padding-bottom:4px}
+sub,sup{font-size:.72em;line-height:0}
+.sec{font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.goal{border-left:5px solid var(--lvl,var(--line))}
+.lv1,.lv2{--lvl:var(--m1)}.lv3{--lvl:var(--m3)}.lv4,.lv5{--lvl:var(--m5)}
+.mini{letter-spacing:1px;color:var(--lvl)}.mini i{font-style:normal;color:var(--m0)}
+.stars{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.stars .lab{margin-right:8px}
+.stars button{border:0;background:none;cursor:pointer;font-size:26px;line-height:1;padding:0 2px;color:var(--m0)}
+.stars button.on{color:var(--lvl)}.stars button:hover{transform:scale(1.12)}
+.stars .word{margin-left:10px;color:var(--muted);font-size:15px}
+.ghead{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;text-align:left;background:none;border:0;padding:14px 16px;cursor:pointer;border-radius:10px}
+.ghead:hover{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
+.gn{font-weight:700;color:var(--accent);min-width:2.2em}
+.gt{min-width:0}
+.gmeta{display:flex;gap:10px;margin-top:4px;font-size:14.5px;color:var(--muted);flex-wrap:wrap}
+.gmeta .s{color:var(--accent)}
+.chev{color:var(--muted);transition:transform .15s}.goal.open .chev{transform:rotate(90deg)}
+.gbody{border-top:1px solid var(--line);padding:12px 16px 18px;display:grid;gap:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 13px;cursor:pointer;font-size:15.5px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:8px 12px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap;color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+.tab:disabled{opacity:.4;cursor:default}
+.items{display:grid;gap:16px}
+.defs{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.defs li{border-left:3px solid var(--accent-soft);padding:2px 0 2px 12px}
+.defs b{display:block}
+.link{font-size:14.5px;color:var(--accent);background:none;border:0;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.slide{display:grid;gap:5px}
+.slide figcaption{font-size:14.5px;color:var(--muted);display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.shot{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;cursor:zoom-in}
+.spr{display:block;width:100%;aspect-ratio:4/3;background-repeat:no-repeat;background-color:#fff}
+.paper{background:var(--paper);color:var(--paper-ink);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto}
+.paper img{display:block;height:auto;width:min(var(--w),100%)}
+.ihead{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.ilabel{font-weight:700;font-size:15.5px}.ilabel span{font-weight:400;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:1px 10px;font-size:14px;cursor:pointer}
+.note{font-style:italic;color:var(--muted);font-size:15px;margin:0}
+.frq{padding:14px 16px;display:grid;gap:10px}
+.review{display:grid;gap:4px;font-size:15px}
+.review ul{margin:0;padding-left:18px}
+.done{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:15.5px}
+.done input{width:18px;height:18px;accent-color:var(--good)}
+.mcq{padding:14px 16px}
+.mcq .qtext{margin:0 0 8px}
+.mcq .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:14.5px;color:var(--muted)}
+.choice{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.choice:disabled{cursor:default;color:inherit}
+.choice.right{border-color:var(--good);background:var(--good-soft)}.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.explain{font-size:15.5px;margin-top:8px;display:grid;gap:4px}
+.explain .v{font-weight:700}.explain .v.ok{color:var(--good)}.explain .v.no{color:var(--bad)}
+.score{color:var(--muted);font-size:15px}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.muted{color:var(--muted)}
+.btn:focus-visible,.pill:focus-visible,.tab:focus-visible,.view:focus-visible,.ghead:focus-visible,input:focus-visible,select:focus-visible,.link:focus-visible,.chip:focus-visible,.shot:focus-visible,.choice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,14,20,.66);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+#pdfModal{z-index:30}#slideModal{z-index:31}
+.sheet{background:var(--card);border-radius:12px;width:min(980px,100%);max-height:100%;display:grid;grid-template-rows:auto 1fr;overflow:hidden;border:1px solid var(--line)}
+.sheet header{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sheet header strong{margin-right:auto;min-width:0}
+.sheet header .sub{display:block;font-weight:400;color:var(--muted);font-size:14.5px}
+.scroll{overflow:auto;padding:14px;min-height:0}
+#slideImg{border-radius:4px}
+#pdfCanvas{display:block;margin:0 auto;max-width:100%;height:auto;background:#fff}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+@media (max-width:560px){body{font-size:16px}.paper{padding:10px}.paper img{width:calc(var(--w) * .8);max-width:none}.ihead{flex-direction:column;gap:2px}.ghead{grid-template-columns:auto 1fr;gap:10px}.chev{display:none}.view{padding:10px 10px 8px;font-size:16px}.count{margin-left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="toprow"><h1>Econ 201 Final Study Tool</h1>/*THEMEBTN*/</div>
+  <p class="lede">Every topic from the slides, with its key definitions, the slides themselves (with the in-class notes), practice MCQs, and every free-response question from the problem sets, the midterm and the practice problems. Each question links back to the slides that teach it.</p>
+  <p class="credit">Created by VK Nguyen. All course materials here are provided by Prof. Felipe Carrera.</p>
+  <p class="exam"><b>Final:</b> Wednesday, December 16, 9–11 AM, Vollum 120. About 70% of the questions cover material after the midterm.</p>
+</div>
+<nav class="views" aria-label="Views"><div class="wrap" role="tablist">
+  <button class="view" role="tab" data-view="topics" aria-selected="true">Topics <small id="nT"></small></button>
+  <button class="view" role="tab" data-view="mcq" aria-selected="false">MCQ <small id="nM"></small></button>
+  <button class="view" role="tab" data-view="frq" aria-selected="false">FRQ <small id="nF"></small></button>
+</div></nav>
+</header>
+
+<main>
+  <div class="wrap" id="controls"></div>
+  <div class="wrap" id="list"><p class="empty">Loading…</p></div>
+</main>
+
+<div class="modal" id="slideModal" hidden role="dialog" aria-modal="true" aria-labelledby="slideTitle"><div class="sheet">
+  <header><strong id="slideTitle"></strong><button class="btn" id="slidePrev" aria-label="Previous slide">‹ Prev</button><button class="btn" id="slideNext" aria-label="Next slide">Next ›</button><button class="btn" id="slideClose">Close</button></header>
+  <div class="scroll"><span id="slideImg" class="spr" role="img"></span></div>
+</div></div>
+<div class="modal" id="pdfModal" hidden role="dialog" aria-modal="true" aria-labelledby="pdfTitle"><div class="sheet">
+  <header><strong id="pdfTitle"></strong><button class="btn" id="pdfPrev">‹ Prev</button><span id="pdfPage" class="muted"></span><button class="btn" id="pdfNext">Next ›</button><button class="btn" id="pdfClose">Close</button></header>
+  <div class="scroll"><img id="pageImg" alt="" style="display:block;width:100%;height:auto;background:#fff;border-radius:4px"></div>
+</div></div>
+<div class="modal" id="quizModal" hidden role="dialog" aria-modal="true" aria-labelledby="quizTitle"><div class="sheet">
+  <header><strong id="quizTitle">Quiz</strong><button class="btn" id="quizNew">New questions</button><button class="btn" id="quizClose">Close</button></header>
+  <div class="scroll" id="quizBody"></div>
+</div></div>
+
+<script>
+const PARTS=[["pre","Micro · before the midterm"],["post","Micro · after the midterm"],["macro","Macro · after the midterm"]];
+const KINDS=[["defs","Definitions"],["slides","Slides"],["mcq","MCQ"],["frq","FRQ"]];
+const SRCGROUPS=[["PF","Practice final"],["MT","Midterm"],["PM","Practice midterm"],["PS","Problem sets"]];
+const WORDS=["Not rated","Just started","Shaky","Getting there","Solid","Mastered"];
+let D=null, st={mastery:{},ans:{},done:{}}, store=null;
+const ui={view:"topics",q:"",part:null,final:false,todo:false,open:null,tab:{},mTopic:"",mFilter:"all",fSrc:null,fq:"",fTodo:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lv=id=>st.mastery[id]||0;
+/* light math formatting: X_Y and X_{ab} become subscripts, ^x becomes a superscript */
+const fmt=s=>esc(s).replace(/_\{([^}]+)\}/g,"<sub>$1</sub>").replace(/([A-Za-zΔ)])_([A-Za-z0-9,]+)/g,"$1<sub>$2</sub>").replace(/\^\{([^}]+)\}/g,"<sup>$1</sup>").replace(/\^([A-Za-z0-9αβ.]+)/g,"<sup>$1</sup>");
+const T=id=>D.topics.find(t=>t.id===id);
+const tnum=id=>+id.slice(1);
+const sl=k=>D.slides[k];
+const sname=k=>{const s=sl(k);return `${D.decks[s.deck].name} · slide ${s.p}`;};
+const sprite=k=>{const [f,r,n]=sl(k).sp;return `background-image:url(sprites/${f}.webp);background-size:100% ${n*100}%;background-position:0 ${n>1?r/(n-1)*100:0}%`;};
+
+/* saved state: per-person record in the artifact, else this browser */
+try{const v=JSON.parse(localStorage.getItem("e201state")||"{}");st={mastery:v.mastery||{},ans:v.ans||{},done:v.done||{}};}catch(e){}
+function save(){try{localStorage.setItem("e201state",JSON.stringify(st));}catch(e){}
+  if(store)store.set({...st,updated:Date.now()}).catch(()=>{});}
+async function connect(){try{
+  if(!window.claude||!claude.use)return;
+  const [db,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!u)return;
+  const id=await u.id();if(!id)return;store=db.collection("data/users/"+id).doc("progress");
+  const s=await store.get();if(s.exists){const v=s.data()||{};st={mastery:v.mastery||{},ans:v.ans||{},done:v.done||{}};render();}
+  else if(Object.keys(st.mastery).length||Object.keys(st.ans).length||Object.keys(st.done).length)save();
+}catch(e){}}
+
+/* ---------- shared pieces ---------- */
+const slideLink=(k,label)=>`<button class="link" data-slide="${k}">${esc(label||sname(k))}</button>`;
+const topicChips=ids=>`<div class="chips">${ids.map(id=>`<button class="chip" data-goto="${id}" title="Open this topic">${tnum(id)}. ${esc(T(id).title)}</button>`).join("")}</div>`;
+function mcqHTML(m,showTopic){
+  const a=st.ans[m.id], done=a!==undefined;
+  const ch=m.choices.map((c,j)=>{let cls="";if(done){if(j===m.a)cls="right";else if(j===a)cls="wrong";}
+    return `<button class="choice ${cls}" data-m="${m.id}" data-j="${j}" ${done?"disabled":""}>${"ABCD"[j]}. ${fmt(c)}</button>`;}).join("");
+  const ex=done?`<div class="explain"><span class="v ${a===m.a?"ok":"no"}">${a===m.a?"Correct.":"Not quite. The answer is "+"ABCD"[m.a]+"."}</span><span>${fmt(m.explain)}</span><span>Source: ${slideLink(m.s,sname(m.s)+" · "+sl(m.s).t)}${showTopic?"":""} <button class="link" data-reset="${m.id}">Try again</button></span></div>`:"";
+  return `<article class="card mcq" id="m-${m.id}"><div class="meta"><span>${showTopic?`<button class="chip" data-goto="${m.topic}">${tnum(m.topic)}. ${esc(T(m.topic).title)}</button>`:""}</span><span>${m.id.replace("M","Q")}</span></div><p class="qtext">${fmt(m.q)}</p>${ch}${ex}</article>`;
+}
+function frqHTML(f,showTopics){
+  const d=!!st.done[f.id], w=Math.round(f.w*0.62);
+  return `<article class="card frq" id="f-${f.id}">
+    <div class="ihead"><div class="ilabel">${esc(f.srcname)} <span>·</span> ${esc(f.label)}</div><button class="link" data-doc="${f.src}" data-page="${f.page}">Open the handout, page ${f.page}</button></div>
+    ${f.note?`<p class="note">${esc(f.note)}.</p>`:""}
+    ${showTopics?topicChips(f.topics):""}
+    <div class="paper"><img src="${f.img}" width="${w}" height="${Math.round(f.h*0.62)}" loading="lazy" alt="${esc(f.srcname+" "+f.label)}" style="--w:${w}px"></div>
+    ${f.review.length?`<div class="review"><span class="muted">Review these slides:</span><ul>${f.review.map(k=>`<li>${slideLink(k,sname(k)+" · "+sl(k).t)}</li>`).join("")}</ul></div>`:""}
+    <label class="done"><input type="checkbox" data-done="${f.id}" ${d?"checked":""}> I can solve this</label>
+  </article>`;
+}
+function slideFig(k){const s=sl(k);return `<figure class="slide" style="margin:0"><button class="shot" data-slide="${k}" aria-label="Enlarge ${esc(sname(k)+": "+s.t)}"><span class="spr" role="img" aria-label="${esc(sname(k)+": "+s.t)}" style="${sprite(k)}"></span></button><figcaption><span>${esc(sname(k))}</span><span>${esc(s.t)}</span></figcaption></figure>`;}
+
+/* ---------- Topics view ---------- */
+function topicMatch(t){
+  if(ui.part&&t.part!==ui.part)return false;
+  if(ui.final&&!t.final)return false;
+  if(ui.todo&&lv(t.id)>=4)return false;
+  if(ui.q){const hay=(t.title+" "+t.defs.map(d=>d.term+" "+d.text).join(" ")+" "+t.slides.map(k=>sl(k).t+" "+sl(k).x).join(" ")).toLowerCase();
+    if(!ui.q.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false;}
+  return true;
+}
+function partPills(cur,key){return `<button class="pill" data-${key}="" aria-pressed="${!cur}">All</button>`+PARTS.map(([p,n])=>`<button class="pill" data-${key}="${p}" aria-pressed="${cur===p}">${n}</button>`).join("");}
+function topicHTML(t){
+  const open=ui.open===t.id,k=lv(t.id),ms=D.mcqs.filter(m=>m.topic===t.id),fs=D.frqs.filter(f=>f.topics.includes(t.id));
+  let body="";
+  if(open){
+    const counts={defs:t.defs.length,slides:t.slides.length,mcq:ms.length,frq:fs.length};
+    let tab=ui.tab[t.id]; if(!tab||!counts[tab])tab="defs";
+    let inner="";
+    if(tab==="defs")inner=`<ul class="defs">${t.defs.map(d=>`<li><b>${fmt(d.term)}</b>${fmt(d.text)} ${slideLink(d.s)}</li>`).join("")}</ul>`;
+    else if(tab==="slides")inner=t.slides.map(slideFig).join("");
+    else if(tab==="mcq")inner=`<p class="hint">Practice questions written from the slides (not from the course materials). Each links to the slide it tests.</p>`+ms.map(m=>mcqHTML(m,false)).join("");
+    else inner=fs.map(f=>frqHTML(f,false)).join("");
+    body=`<div class="gbody"><div class="actions"><div class="stars" role="group" aria-label="Mastery level"><span class="lab">Mastery</span>${[1,2,3,4,5].map(n=>`<button data-rate="${n}" data-g="${t.id}" class="${n<=k?"on":""}" aria-label="${n} of 5: ${WORDS[n]}" aria-pressed="${n<=k}">★</button>`).join("")}<span class="word">${WORDS[k]}</span></div><button class="btn" data-quiz="${t.id}">Quiz me on this topic</button></div>
+      <div class="tabs" role="tablist">${KINDS.map(([x,n])=>`<button class="tab" role="tab" data-tab="${x}" data-g="${t.id}" aria-selected="${x===tab}" ${counts[x]?"":"disabled"}>${n} (${counts[x]})</button>`).join("")}</div>
+      <div class="items">${inner}</div></div>`;
+  }
+  const decks=[...new Set(t.slides.map(x=>D.decks[sl(x).deck].name))];
+  return `<article class="card goal ${open?"open":""} lv${k}" id="t-${t.id}"><button class="ghead" data-open="${t.id}" aria-expanded="${open}"><span class="gn">${tnum(t.id)}</span><span class="gt">${esc(t.title)}<span class="gmeta">${t.final?`<span class="s">On the practice final</span>`:""}<span>${decks.join(", ")}</span><span>${t.slides.length} slides · ${ms.length} MCQ · ${fs.length} FRQ</span>${k?`<span class="mini" title="${WORDS[k]}">${"★".repeat(k)}<i>${"★".repeat(5-k)}</i></span>`:""}</span></span><span class="chev" aria-hidden="true">›</span></button>${body}</article>`;
+}
+function renderTopics(){
+  const strong=D.topics.filter(t=>lv(t.id)>=4).length;
+  $("#controls").innerHTML=`<div class="controls">
+    <input id="q" class="search" type="search" placeholder="Search topics, definitions and slides, e.g. Lerner, Pigouvian, money multiplier" aria-label="Search topics" value="${esc(ui.q)}">
+    <div class="row">${partPills(ui.part,"part")}</div>
+    <div class="row"><button class="pill" id="fFinal" aria-pressed="${ui.final}">On the practice final</button><button class="pill" id="fTodo" aria-pressed="${ui.todo}">Needs work (under 4 ★)</button><span class="count">${strong} of ${D.topics.length} topics at 4 ★ or more</span></div></div>`;
+  const ts=D.topics.filter(topicMatch);
+  if(!ts.length){$("#list").innerHTML=`<p class="empty">No topics match. Clear the search or a filter.</p>`;return;}
+  let h="",last=null;for(const t of ts){if(t.part!==last){h+=`<h2 class="sec">${PARTS.find(p=>p[0]===t.part)[1]}</h2>`;last=t.part;}h+=topicHTML(t);}
+  $("#list").innerHTML=h;
+  const q=$("#q");q.addEventListener("input",e=>{clearTimeout(q._t);q._t=setTimeout(()=>{ui.q=e.target.value.trim();renderList();},220);});
+}
+function renderList(){/* re-render only the list for search typing */
+  if(ui.view==="topics"){const ts=D.topics.filter(topicMatch);let h="",last=null;for(const t of ts){if(t.part!==last){h+=`<h2 class="sec">${PARTS.find(p=>p[0]===t.part)[1]}</h2>`;last=t.part;}h+=topicHTML(t);}$("#list").innerHTML=h||`<p class="empty">No topics match. Clear the search or a filter.</p>`;}
+  else if(ui.view==="frq"){$("#list").innerHTML=frqList();}
+}
+
+/* ---------- MCQ view ---------- */
+function mcqPool(){return D.mcqs.filter(m=>{const t=T(m.topic);
+  if(ui.part&&t.part!==ui.part)return false; if(ui.mTopic&&m.topic!==ui.mTopic)return false;
+  const a=st.ans[m.id]; if(ui.mFilter==="new"&&a!==undefined)return false; if(ui.mFilter==="missed"&&!(a!==undefined&&a!==m.a))return false; return true;});}
+function renderMCQ(){
+  const all=D.mcqs, ans=all.filter(m=>st.ans[m.id]!==undefined), ok=ans.filter(m=>st.ans[m.id]===m.a);
+  const opts=D.topics.filter(t=>!ui.part||t.part===ui.part).map(t=>`<option value="${t.id}" ${ui.mTopic===t.id?"selected":""}>${tnum(t.id)}. ${esc(t.title)}</option>`).join("");
+  $("#controls").innerHTML=`<div class="controls">
+    <p class="hint">${all.length} practice questions written from the slides. The course materials have no multiple-choice questions, so these are extra practice; each one links to the slide it comes from.</p>
+    <div class="row">${partPills(ui.part,"part")}</div>
+    <div class="row"><select class="pick" id="mTopic" aria-label="Topic"><option value="">All topics</option>${opts}</select>
+      ${[["all","All"],["new","Not answered"],["missed","Missed"]].map(([v,n])=>`<button class="pill" data-mf="${v}" aria-pressed="${ui.mFilter===v}">${n}</button>`).join("")}
+      <span class="count">${ok.length} correct of ${ans.length} answered · <button class="link" id="mShuffle">Shuffle</button> · <button class="link" id="mReset">Clear answers</button></span></div></div>`;
+  const pool=mcqPool();
+  if(!pool.length){$("#list").innerHTML=`<p class="empty">${ui.mFilter==="missed"?"No missed questions here.":ui.mFilter==="new"?"You've answered every question here.":"No questions match."}</p>`;}
+  else{const order=ui.shuffle?shuffled(pool):pool;let h="",last=null;
+    for(const m of order){if(!ui.shuffle&&m.topic!==last){h+=`<h2 class="sec">${tnum(m.topic)}. ${esc(T(m.topic).title)}</h2>`;last=m.topic;}h+=mcqHTML(m,!!ui.shuffle);}
+    $("#list").innerHTML=h;}
+  $("#mTopic").onchange=e=>{ui.mTopic=e.target.value;render();};
+  $("#mShuffle").onclick=()=>{ui.shuffle=!ui.shuffle;ui.seed=Math.random();render();};
+  $("#mReset").onclick=()=>{if(confirmReset()){st.ans={};save();render();}};
+}
+let resetArm=0;function confirmReset(){const b=$("#mReset");if(Date.now()-resetArm<4000){resetArm=0;return true;}resetArm=Date.now();b.textContent="Press again to clear";setTimeout(()=>{if(b.isConnected)b.textContent="Clear answers";},4000);return false;}
+function shuffled(a){let s=ui.seed*1e9|0;const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+/* ---------- FRQ view ---------- */
+function frqMatch(f){
+  if(ui.fSrc&&!(ui.fSrc==="PS"?f.src.startsWith("PS"):f.src===ui.fSrc))return false;
+  if(ui.part&&!f.topics.some(id=>T(id).part===ui.part))return false;
+  if(ui.fTodo&&st.done[f.id])return false;
+  if(ui.fq){const hay=(f.srcname+" "+f.label+" "+f.text+" "+f.topics.map(id=>T(id).title).join(" ")).toLowerCase();if(!ui.fq.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false;}
+  return true;
+}
+function frqList(){const fs=D.frqs.filter(frqMatch);if(!fs.length)return `<p class="empty">No questions match. Clear the search or a filter.</p>`;
+  let h="",last=null;for(const f of fs){if(f.src!==last){h+=`<h2 class="sec">${esc(f.srcname)}</h2>`;last=f.src;}h+=frqHTML(f,true);}return h;}
+function renderFRQ(){
+  const n=D.frqs.filter(f=>st.done[f.id]).length;
+  $("#controls").innerHTML=`<div class="controls">
+    <input id="fq" class="search" type="search" placeholder="Search questions, e.g. monopsony, Cournot, CPI" aria-label="Search questions" value="${esc(ui.fq)}">
+    <div class="row"><button class="pill" data-fs="" aria-pressed="${!ui.fSrc}">All sources</button>${SRCGROUPS.map(([k,nm])=>`<button class="pill" data-fs="${k}" aria-pressed="${ui.fSrc===k}">${nm}</button>`).join("")}</div>
+    <div class="row">${partPills(ui.part,"part")}</div>
+    <div class="row"><button class="pill" id="fTodo2" aria-pressed="${ui.fTodo}">Not solved yet</button><span class="count">${n} of ${D.frqs.length} marked “I can solve this”</span></div></div>`;
+  $("#list").innerHTML=frqList();
+  const q=$("#fq");q.addEventListener("input",e=>{clearTimeout(q._t);q._t=setTimeout(()=>{ui.fq=e.target.value.trim();renderList();},220);});
+}
+
+/* ---------- render + events ---------- */
+function render(){
+  if(!D)return;
+  document.querySelectorAll(".view").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===ui.view));
+  if(ui.view==="topics")renderTopics();else if(ui.view==="mcq")renderMCQ();else renderFRQ();
+}
+function go(view,anchor){ui.view=view;render();if(anchor){const el=document.getElementById(anchor);if(el){const y=el.getBoundingClientRect().top+scrollY-60;scrollTo({top:y});}}else scrollTo({top:Math.min(scrollY,$("main").offsetTop-50)});}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.view){go(d.view);}
+  else if(d.open!==undefined){ui.open=ui.open===d.open?null:d.open;renderList();const el=document.getElementById("t-"+d.open);if(el&&ui.open)el.scrollIntoView({block:"nearest"});}
+  else if(d.part!==undefined){ui.part=d.part||null;if(ui.mTopic&&ui.part&&T(ui.mTopic).part!==ui.part)ui.mTopic="";render();}
+  else if(d.mf){ui.mFilter=d.mf;render();}
+  else if(d.fs!==undefined){ui.fSrc=d.fs||null;render();}
+  else if(d.rate){const g=d.g,n=+d.rate;if(lv(g)===n)delete st.mastery[g];else st.mastery[g]=n;save();renderList();}
+  else if(d.tab){ui.tab[d.g]=d.tab;renderList();}
+  else if(d.goto){closeAll();ui.open=d.goto;ui.part=null;ui.q="";ui.final=false;ui.todo=false;go("topics","t-"+d.goto);}
+  else if(d.m!==undefined&&d.j!==undefined){if(st.ans[d.m]!==undefined)return;st.ans[d.m]=+d.j;save();const m=D.mcqs.find(x=>x.id===d.m);const card=b.closest(".mcq");const inTopic=!!b.closest(".goal");card.outerHTML=mcqHTML(m,ui.view==="mcq"&&!!ui.shuffle&&!inTopic);if(ui.view==="mcq")updScore();}
+  else if(d.reset){delete st.ans[d.reset];save();const m=D.mcqs.find(x=>x.id===d.reset);const card=b.closest(".mcq");card.outerHTML=mcqHTML(m,ui.view==="mcq"&&!!ui.shuffle&&!b.closest(".goal"));if(ui.view==="mcq")updScore();}
+  else if(d.slide){openSlide(d.slide);}
+  else if(d.doc){openDoc(d.doc,+d.page);}
+  else if(d.quiz){openQuiz(d.quiz);}
+  else if(b.id==="fFinal"){ui.final=!ui.final;render();}
+  else if(b.id==="fTodo"){ui.todo=!ui.todo;render();}
+  else if(b.id==="fTodo2"){ui.fTodo=!ui.fTodo;render();}
+});
+function updScore(){const ans=D.mcqs.filter(m=>st.ans[m.id]!==undefined),ok=ans.filter(m=>st.ans[m.id]===m.a);const c=document.querySelector("#controls .count");if(c&&c.firstChild)c.firstChild.textContent=`${ok.length} correct of ${ans.length} answered · `;}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.done){t.checked?st.done[t.dataset.done]=1:delete st.done[t.dataset.done];save();if(ui.view==="frq"){const c=document.querySelector("#controls .count");if(c)c.textContent=`${D.frqs.filter(f=>st.done[f.id]).length} of ${D.frqs.length} marked “I can solve this”`;}}});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeAll();
+  if(!$("#pdfModal").hidden&&$("#slideModal").hidden){if(e.key==="ArrowLeft")$("#pdfPrev").click();if(e.key==="ArrowRight")$("#pdfNext").click();}
+  if(!$("#slideModal").hidden){if(e.key==="ArrowLeft")stepSlide(-1);if(e.key==="ArrowRight")stepSlide(1);}
+});
+function closeAll(){$("#slideModal").hidden=true;$("#pdfModal").hidden=true;closeQuiz();}
+
+/* ---------- slide viewer ---------- */
+let curSlide=null;
+function openSlide(k){curSlide=k;const s=sl(k),dk=D.decks[s.deck];$("#slideModal").hidden=false;
+  $("#slideTitle").innerHTML=`${esc(dk.name)} lecture · slide ${s.p} of ${dk.pages.length?sl(dk.pages[dk.pages.length-1]).p:""}<span class="sub">${esc(s.t)} · ${esc(dk.file)}, page ${s.p}</span>`;
+  const img=$("#slideImg");img.setAttribute("style",sprite(k));img.setAttribute("aria-label",`${sname(k)}: ${s.t}`);
+  const i=dk.pages.indexOf(k);$("#slidePrev").disabled=i<=0;$("#slideNext").disabled=i>=dk.pages.length-1;}
+function stepSlide(n){if(!curSlide)return;const dk=D.decks[sl(curSlide).deck],i=dk.pages.indexOf(curSlide)+n;if(i>=0&&i<dk.pages.length)openSlide(dk.pages[i]);}
+$("#slidePrev").onclick=()=>stepSlide(-1);$("#slideNext").onclick=()=>stepSlide(1);
+$("#slideClose").onclick=()=>{$("#slideModal").hidden=true;};
+$("#slideModal").onclick=e=>{if(e.target.id==="slideModal")e.target.hidden=true;};
+
+/* ---------- handout page viewer ---------- */
+let cur={};
+function openDoc(key,page){cur={key,page};$("#pdfModal").hidden=false;drawDoc();}
+function drawDoc(){const n=D.docs[cur.key],nm=D.srcs.find(x=>x[0]===cur.key)[1];$("#pdfTitle").textContent=nm;$("#pdfPage").textContent=`page ${cur.page} of ${n}`;
+  const i=$("#pageImg");i.src=`pages/${cur.key}_${cur.page}.webp`;i.alt=`${nm}, page ${cur.page}`;$("#pdfPrev").disabled=cur.page<=1;$("#pdfNext").disabled=cur.page>=n;$("#pdfModal .scroll").scrollTop=0;}
+$("#pdfPrev").onclick=()=>{if(cur.page>1){cur.page--;drawDoc();}};
+$("#pdfNext").onclick=()=>{if(cur.page<D.docs[cur.key]){cur.page++;drawDoc();}};
+$("#pdfClose").onclick=()=>{$("#pdfModal").hidden=true;};
+$("#pdfModal").onclick=e=>{if(e.target.id==="pdfModal")e.target.hidden=true;};
+
+/* ---------- Quiz me ---------- */
+let qt=null,ab=null;
+function closeQuiz(){$("#quizModal").hidden=true;if(ab)ab.abort();}
+$("#quizClose").onclick=closeQuiz;$("#quizModal").onclick=e=>{if(e.target.id==="quizModal")closeQuiz();};
+$("#quizNew").onclick=()=>runQuiz(true);
+function openQuiz(id){qt=T(id);$("#quizTitle").textContent=`Topic ${tnum(id)} quiz`;$("#quizModal").hidden=false;runQuiz();}
+async function runQuiz(fresh){
+  const t=qt,body=$("#quizBody");body.innerHTML=`<p class="muted">Writing four new questions from this topic's slides…</p>`;
+  let sample=null;try{sample=window.claude&&claude.use?await claude.use("sample"):null;}catch(e){}
+  if(!sample){bank(t);return;}
+  if(ab)ab.abort();ab=new AbortController();
+  const ctx=t.defs.map(d=>`- [${sname(d.s)}] ${d.term}: ${d.text}`).join("\n")+"\n"+t.slides.slice(0,24).map(k=>`- [${sname(k)}] ${sl(k).t}: ${sl(k).x.slice(0,300)}`).join("\n");
+  const prompt=`You write practice questions for an introductory economics course (Econ 201 final exam).
+Topic: ${t.title}
+Slide content for this topic (match its notation and level; stay within it):
+${ctx}
+
+Write 4 multiple-choice questions on this topic: a definition check, a graph-reasoning question described in words, a short calculation with small numbers, and a common-misconception trap. Each has exactly 4 choices and one correct answer. Plain text only (no LaTeX). Explanations: 1–2 sentences. "source" must be one of the bracketed slide labels above, copied exactly.
+Return only JSON: {"questions":[{"q":"...","choices":["...","...","...","..."],"answer":0,"explain":"...","source":"..."}]}`;
+  try{
+    const r=await sample.json(prompt,{signal:ab.signal,modelTier:"default",cache:fresh?false:undefined});const qs=(r&&r.questions)||[];if(!qs.length)throw 0;
+    const byName=Object.fromEntries([...t.slides,...t.defs.map(d=>d.s)].map(k=>[sname(k),k]));
+    body.innerHTML=qs.map((q,n)=>`<div class="q" data-n="${n}"><p><b>${n+1}.</b> ${esc(q.q)}</p>${q.choices.map((c,j)=>`<button class="choice qz" data-n="${n}" data-qj="${j}">${"ABCD"[j]}. ${esc(c)}</button>`).join("")}<div class="explain" hidden>${esc(q.explain||"")}${q.source?` <span>Source: ${byName[q.source]?slideLink(byName[q.source]):esc(q.source)}</span>`:""}</div></div>`).join("")+`<p class="muted" id="qscore"></p>`;
+    let right=0,done=0;body.querySelectorAll(".qz").forEach(b=>b.onclick=()=>{const n=+b.dataset.n,box=body.querySelector(`.q[data-n="${n}"]`);if(box.dataset.d)return;box.dataset.d=1;done++;
+      box.querySelectorAll(".qz").forEach(x=>{if(+x.dataset.qj===qs[n].answer)x.classList.add("right");});if(+b.dataset.qj===qs[n].answer)right++;else b.classList.add("wrong");
+      box.querySelector(".explain").hidden=false;if(done===qs.length)$("#qscore").textContent=`Score: ${right} of ${qs.length}. Press “New questions” for another set.`;});
+  }catch(err){if(err&&err.name==="AbortError")return;
+    if(err&&err.code==="rate_limited"){body.innerHTML=`<p class="muted">Too many quiz requests right now. Wait a minute, then press “New questions”.</p>`;return;}
+    bank(t);}
+}
+function bank(t){const ms=D.mcqs.filter(m=>m.topic===t.id);const body=$("#quizBody");
+  body.innerHTML=`<p class="muted">This topic's practice questions:</p>`+ms.map(m=>mcqHTML(m,false)).join("");}
+
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;$("#nT").textContent=D.topics.length;$("#nM").textContent=D.mcqs.length;$("#nF").textContent=D.frqs.length;render();connect();})
+  .catch(()=>{$("#list").innerHTML=`<p class="empty">The study data didn't load. Reload the page to try again.</p>`;});
+/*THEMEJS*/
+</script>
+</body>
+</html>
